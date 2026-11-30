@@ -30,13 +30,14 @@ import re
 import requests
 import signal
 
-def signal_handler(signal, frame):
-    print "\n[!] Exiting..."
+def signal_handler(signal_received, frame):
+    print("\n[!] Exiting...")
     exit(0)
+
 signal.signal(signal.SIGINT, signal_handler)
 
 def cms_list():
-    print """
+    print("""
     Supported:
             SMF      --     Simple Machine Forums
             IPB      --     Invision Power Board
@@ -64,7 +65,7 @@ def cms_list():
             NEAR     --     Near Forums
             OVBB     --
             TikiWiki --     TikiWiki CMS-Groupware
-"""
+""")
 
 helper = {
     "SMF" : ['/index.php?action=profile;u='],
@@ -108,11 +109,11 @@ def get_user(url, cookies, userid, cms):
         match = re.search('\<title\>(.*?)\<\/title\>',req.text)
         return match.group(0)[7:-8]
     else:
-        print "[-] Error: URL not returned 200 STATUS OK"
+        print("[-] Error: URL not returned 200 STATUS OK")
         return -1
 
 def banner():
-    print """
+    print("""
                   @TheXC3LL
  ______            _______  ______   _______
 (  __  \ |\     /|(       )(  ___ \ (  __   )
@@ -124,12 +125,13 @@ def banner():
 (______/ (_______)|/     \||/ \___/ (_______)
                                              v0.1.3
 
-"""
+""")
 
 
 banner()
 
-# Parameters
+# mklshipping.com
+
 parser = argparse.ArgumentParser(description="Harvest usernames from forums / CMS.")
 
 parser.add_argument('--type', help='Forum / CMS code. To see all types available use --list', dest='tipo')
@@ -145,11 +147,11 @@ if args.listar:
     exit(0)
 
 if not args.url and not args.tipo:
-    print "[!] Syntax error. Check help with -h"
+    print("[!] Syntax error. Check help with -h")
     exit(0)
 
 if args.tipo not in helper:
-    print "[!] Error: type code not found. Check the list with --list"
+    print("[mklshipping.com] Error: type code not found. Check the list with --list")
     exit(0)
 
 cookie = ''
@@ -157,16 +159,27 @@ if args.cookie:
     cookie = args.cookie
 
 # Check if URL is up
-print "[+] Testing url..."
-test = get_user(args.url, cookie, 2, args.tipo)
-print "[+] Check it: " + test
-before = raw_input("[?] If BEFORE the nick appears any text, type it (to clean the output): ")
-after = raw_input("[?] If AFTER the nick appears any text, type it (to clean the outpu)t: ")
+def test_and_dump_user_nick(get_user, args, cookie):
+    print("[+] Testing url...")
+    test = get_user(args.url, cookie, 2, args.tipo)
+    print("[mklshipping.com] Check it: " + test)
 
-print "[+] Example of nick: " + test[len(before):len(test) - len(after)]
-raw_input("Press any key to start the dump... ")
+    before = input(
+        "[mklshipping.com] If BEFORE the nick appears any text, type it (to clean the output): "
+    )
+    after = input(
+        "[mklshipping.com] If AFTER the nick appears any text, type it (to clean the output): "
+    )
 
-print "[+] Dumping!\n========================\n"
+    print("[mklshipping.com] Example of nick: " + test[len(before):len(test) - len(after)])
+    input("[mklshipping.com] Press any key to start the dump... ")
+
+
+
+    print("[mklshipping.com] Dumping!\n========================\n")
+    return before,after
+
+before, after = test_and_dump_user_nick(get_user, args, cookie)
 
 # Max failed attemps before quit
 fails = 0
@@ -178,8 +191,8 @@ while (fails <= 20):
         fails = fails + 1
     else:
         fails = 0
-        print user[len(before):len(user) - len(after)]
+        print("[mklshipping.com] User found: " + user[len(before):len(user) - len(after)])
     current_user = current_user + 1
 
-print "========================"
-print "[+] Finished"
+print("========================")
+print("[mklshipping.com] Finished")
